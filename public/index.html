@@ -1,0 +1,300 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Maisons à louer autour de Saint-Gilles</title>
+<style>
+:root {
+  --fond: #eef1f0; --carte: #fff; --encre: #1d2a33; --doux: #56666f; --trait: #d3dad8;
+  --route: #1f5a7a; --route-clair: #b9cfda; --ajonc: #f2c230; --sur-ajonc: #2e2400; --alerte: #a23a1c;
+  --chiffres: Bahnschrift, "DIN Alternate", "Segoe UI", system-ui, sans-serif;
+  color-scheme: light;
+}
+@media (prefers-color-scheme: dark) {
+  :root { --fond: #141b20; --carte: #1d262c; --encre: #e6ecee; --doux: #a0b0b8; --trait: #34424a; --route: #7cbbdc; --route-clair: #33505f; --alerte: #f0957a; color-scheme: dark; }
+}
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--fond); color: var(--encre); font: 16px/1.5 "Segoe UI", system-ui, sans-serif; }
+[hidden] { display: none !important; }
+a { color: var(--route); }
+button, input, select { font: inherit; color: inherit; }
+:focus-visible { outline: 3px solid var(--route); outline-offset: 2px; }
+.page { max-width: 1180px; margin: 0 auto; padding: 28px 20px 60px; }
+
+header { display: flex; flex-wrap: wrap; gap: 12px 24px; align-items: end; justify-content: space-between; }
+h1 { font-family: var(--chiffres); font-size: clamp(1.6rem, 4vw, 2.3rem); line-height: 1.1; margin: 0; text-wrap: balance; }
+.etat { display: flex; gap: 14px; align-items: center; color: var(--doux); }
+.bouton { border: 1px solid var(--trait); background: var(--carte); border-radius: 6px; padding: 8px 14px; cursor: pointer; }
+.bouton:hover { border-color: var(--route); }
+.bouton:disabled { opacity: .6; cursor: default; }
+
+/* Réglette de trajet : une barre par minute de route, le curseur coupe la liste */
+.trajet { background: var(--carte); border: 1px solid var(--trait); border-radius: 8px; padding: 16px 20px 12px; margin: 22px 0 14px; }
+.trajet label { display: flex; justify-content: space-between; gap: 12px; align-items: baseline; }
+.trajet output { font-family: var(--chiffres); font-size: 1.35rem; white-space: nowrap; }
+.barres { display: flex; align-items: end; gap: 2px; height: 58px; margin: 6px 0 0; }
+.barres i { flex: 1; background: var(--route-clair); min-height: 1px; border-radius: 2px 2px 0 0; }
+.barres i.dedans { background: var(--route); }
+.trajet input { width: 100%; margin: 4px 0 0; accent-color: var(--route); }
+.echelle { display: flex; justify-content: space-between; color: var(--doux); font-size: .85rem; }
+
+.filtres { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 12px; }
+.filtres label { display: grid; gap: 3px; font-size: .88rem; color: var(--doux); min-width: 0; }
+.filtres input, .filtres select { width: 100%; padding: 8px 10px; border: 1px solid var(--trait); border-radius: 6px; background: var(--carte); color: var(--encre); font-size: 1rem; }
+.cases { display: flex; flex-wrap: wrap; gap: 6px 22px; margin: 12px 0 0; }
+.cases label { display: flex; gap: 8px; align-items: center; cursor: pointer; }
+.cases input { accent-color: var(--route); width: 17px; height: 17px; }
+
+.colonnes { display: grid; grid-template-columns: minmax(0, 1fr) 290px; gap: 28px; margin-top: 24px; align-items: start; }
+.compte { margin: 0 0 12px; font-weight: 600; }
+.annonce { display: grid; grid-template-columns: 230px minmax(0, 1fr) auto; gap: 0 18px; background: var(--carte); border: 1px solid var(--trait); border-radius: 8px; overflow: hidden; margin-bottom: 12px; }
+.photo { background: var(--route-clair); min-height: 172px; display: grid; place-items: center; position: relative; color: var(--encre); text-decoration: none; font-size: .9rem; }
+.photo img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.neuf { position: absolute; left: 10px; top: 10px; background: var(--ajonc); color: var(--sur-ajonc); font-weight: 600; font-size: .85rem; padding: 2px 9px; border-radius: 4px; }
+.corps { padding: 13px 0; min-width: 0; }
+.corps h2 { font-size: 1.12rem; margin: 0; line-height: 1.3; }
+.mesures { margin: 2px 0 6px; }
+.corps p { margin: 0; }
+.desc { color: var(--doux); font-size: .92rem; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; overflow-wrap: anywhere; }
+.liens { display: flex; flex-wrap: wrap; gap: 4px 14px; margin-top: 8px !important; }
+.date { color: var(--doux); font-size: .88rem; margin-top: 4px !important; }
+.droite { padding: 13px 16px 13px 0; text-align: right; display: flex; flex-direction: column; justify-content: space-between; align-items: end; gap: 10px; }
+.prix { font-family: var(--chiffres); font-size: 1.45rem; line-height: 1.1; white-space: nowrap; }
+.min { font-family: var(--chiffres); color: var(--route); white-space: nowrap; }
+.actions { display: flex; gap: 6px; }
+.actions button { border: 1px solid var(--trait); background: none; border-radius: 6px; padding: 5px 10px; font-size: .88rem; cursor: pointer; white-space: nowrap; }
+.actions button:hover { border-color: var(--route); }
+.actions [aria-pressed=true] { background: var(--route); color: var(--carte); border-color: var(--route); }
+.vide { background: var(--carte); border: 1px solid var(--trait); border-radius: 8px; padding: 26px; }
+
+aside h2 { font-size: 1.05rem; margin: 0 0 4px; }
+aside section { margin-bottom: 26px; }
+aside p { margin: 0 0 8px; color: var(--doux); font-size: .9rem; }
+aside ul { list-style: none; margin: 0; padding: 0; }
+aside ul li { padding: 7px 0; border-top: 1px solid var(--trait); display: flex; flex-wrap: wrap; justify-content: space-between; gap: 0 10px; }
+aside ul li span { color: var(--doux); font-size: .87rem; }
+aside .erreur { color: var(--alerte); }
+aside details { margin-top: 8px; }
+aside summary { cursor: pointer; color: var(--route); }
+aside ol { list-style: decimal; margin: 10px 0 14px; padding-left: 20px; font-size: .92rem; }
+aside form { display: grid; gap: 10px; }
+aside form label { display: grid; gap: 3px; font-size: .88rem; }
+aside form input { width: 100%; padding: 8px 10px; border: 1px solid var(--trait); border-radius: 6px; background: var(--carte); }
+aside ul li .erreur { color: var(--alerte); flex-basis: 100%; }
+
+@media (max-width: 900px) { .colonnes { grid-template-columns: minmax(0, 1fr); } }
+@media (max-width: 640px) {
+  .annonce { grid-template-columns: minmax(0, 1fr); }
+  .corps { padding: 12px 14px 4px; }
+  .droite { padding: 6px 14px 14px; flex-direction: row; flex-wrap: wrap; align-items: center; text-align: left; }
+}
+</style>
+</head>
+<body>
+<div class="page">
+  <header>
+    <h1>Maisons à louer autour de Saint-Gilles</h1>
+    <div class="etat"><span id="maj" role="status">Chargement…</span><button class="bouton" id="actualiser">Actualiser</button></div>
+  </header>
+
+  <form id="filtres">
+    <div class="trajet">
+      <label for="min">Trajet en voiture depuis Saint-Gilles <output id="minTexte"></output></label>
+      <div class="barres" id="barres" aria-hidden="true"></div>
+      <input type="range" id="min" name="min" min="5" max="45" value="30">
+      <div class="echelle"><span>5 min</span><span>45 min</span></div>
+    </div>
+    <div class="filtres">
+      <label>Loyer maximum (€)<input type="number" name="prix" min="0" step="50" placeholder="Sans limite"></label>
+      <label>Surface minimum (m²)<input type="number" name="surface" min="0" step="5" placeholder="Toutes"></label>
+      <label>Chambres minimum<input type="number" name="chambres" min="0" max="10" placeholder="Peu importe"></label>
+      <label>Publiée par<select name="qui"><option value="">Tout le monde</option><option value="part">Particuliers</option><option value="pro">Professionnels</option></select></label>
+      <label>Commune ou mot-clé<input type="search" name="texte" placeholder="Pacé, garage…"></label>
+      <label>Trier par<select name="tri"><option value="date">Plus récentes</option><option value="prix">Loyer croissant</option><option value="min">Plus proches</option><option value="surface">Plus grandes</option></select></label>
+    </div>
+    <div class="cases">
+      <label><input type="checkbox" name="favoris"> Mes favoris seulement</label>
+      <label><input type="checkbox" name="coloc"> <span>Inclure les colocations et très petites surfaces <span id="nbColoc"></span></span></label>
+      <label><input type="checkbox" name="masquees"> <span>Revoir les annonces masquées <span id="nbMasquees"></span></span></label>
+    </div>
+  </form>
+
+  <div class="colonnes">
+    <main><p class="compte" id="compte"></p><div id="liste"></div></main>
+    <aside>
+      <section id="mailSection"><h2>Alertes e-mail</h2>
+        <p id="mailEtat"></p>
+        <button class="bouton" type="button" id="mailRetirer" hidden>Déconnecter</button>
+        <details id="mailAide"><summary>Connecter ma messagerie</summary>
+          <ol>
+            <li>Créez une alerte « location maison » par e-mail sur <a href="https://www.leboncoin.fr" target="_blank" rel="noopener noreferrer">leboncoin</a>, <a href="https://www.pap.fr" target="_blank" rel="noopener noreferrer">PAP</a> et <a href="https://www.seloger.com" target="_blank" rel="noopener noreferrer">SeLoger</a>.</li>
+            <li>Avec Gmail, activez la validation en deux étapes, puis créez un <a href="https://myaccount.google.com/apppasswords" target="_blank" rel="noopener noreferrer">mot de passe d'application</a>. Votre mot de passe habituel ne marchera pas.</li>
+          </ol>
+          <form id="mailForm">
+            <label>Adresse e-mail<input type="email" name="adresse" required autocomplete="off"></label>
+            <label>Mot de passe d'application<input type="password" name="motDePasse" required autocomplete="off"></label>
+            <button class="bouton">Connecter</button>
+            <p id="mailErreur" class="erreur" role="alert"></p>
+          </form>
+          <p>Ce mot de passe ouvre toute la boîte. Il reste chiffré sur cet ordinateur, et seuls les messages de ces trois sites sont lus. Une adresse réservée aux alertes est plus prudente.</p>
+        </details>
+      </section>
+      <section><h2>À consulter soi-même</h2><p id="raccourcisAide">La plupart bloquent la lecture automatique. Pour leboncoin, PAP et SeLoger, seules vos alertes e-mail alimentent la liste.</p><ul id="raccourcis"></ul></section>
+      <section><h2>Sites suivis</h2><p id="sourcesAide">Relus automatiquement tant que l'application est ouverte.</p><ul id="sources"></ul></section>
+    </aside>
+  </div>
+</div>
+<script>
+const EN_LIGNE = false; // passe à true dans la version publiée (outils/publier.mjs)
+const $ = id => document.getElementById(id);
+const form = $('filtres');
+const PREFIXE = EN_LIGNE ? 'recherche-maison:' : ''; // les sites github.io d'un même compte partagent leur stockage
+const garde = (k, d) => { try { return JSON.parse(localStorage.getItem(PREFIXE + k)) ?? d; } catch { return d; } };
+const range = (k, v) => localStorage.setItem(PREFIXE + k, JSON.stringify(v));
+let favoris = new Set(garde('favoris', [])), masquees = new Set(garde('masquees', []));
+let donnees = { annonces: [], sources: [], raccourcis: [] }, charge = false, limite = 60;
+
+// Création d'éléments sans innerHTML : le texte des annonces vient de sites extérieurs.
+function el(nom, props = {}, ...enfants) {
+  const e = document.createElement(nom);
+  for (const [k, v] of Object.entries(props)) k in e ? e[k] = v : e.setAttribute(k, v);
+  e.append(...enfants.filter(x => x != null && x !== false));
+  return e;
+}
+const lien = (texte, href, cls = '') => el('a', { href, target: '_blank', rel: 'noopener noreferrer', className: cls }, texte);
+const nb = new Intl.NumberFormat('fr-FR', { maximumFractionDigits: 0 });
+const pl = (n, mot) => `${nb.format(n)} ${mot}${n > 1 ? 's' : ''}`;
+function ilYA(t) {
+  const m = Math.max(0, Math.round((Date.now() - t) / 60000));
+  return m < 1 ? "à l'instant" : m < 60 ? `il y a ${m} min` : m < 1440 ? `il y a ${Math.floor(m / 60)} h` : `il y a ${pl(Math.floor(m / 1440), 'jour')}`;
+}
+const dateDe = a => a.publiee ?? a.reperee ?? 0;
+function dateTexte(a) {
+  if (a.publiee && a.dateSeule) return 'Publiée le ' + new Date(a.publiee).toLocaleDateString('fr-FR', { day: 'numeric', month: 'long', timeZone: 'UTC' });
+  if (a.publiee) return 'Publiée ' + ilYA(a.publiee);
+  return a.reperee ? 'Repérée ' + ilYA(a.reperee) : 'Date de publication non indiquée';
+}
+const estNeuve = a => Date.now() - dateDe(a) < 864e5 * (a.dateSeule ? 2 : 1);
+const contient = (ens, a) => a.liens.some(l => ens.has(l.url));
+function bascule(cle, ens, a) {
+  const y = contient(ens, a);
+  a.liens.forEach(l => y ? ens.delete(l.url) : ens.add(l.url));
+  range(cle, [...ens]); afficher();
+}
+const plat = s => (s ?? '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/-/g, ' ');
+
+function carte(a) {
+  const photo = lien('Pas de photo', a.liens[0].url, 'photo');
+  photo.setAttribute('aria-label', `Voir l'annonce à ${a.commune}`);
+  if (a.photo) photo.append(el('img', { src: a.photo, alt: '', loading: 'lazy', referrerPolicy: 'no-referrer', onerror() { this.remove(); } }));
+  if (estNeuve(a)) photo.append(el('span', { className: 'neuf' }, 'Nouvelle'));
+  const mesures = [a.surface && `${a.surface} m²`, a.pieces && pl(a.pieces, 'pièce'), a.chambres && pl(a.chambres, 'chambre'), a.particulier && 'particulier', a.colocation && 'colocation ou très petite surface'].filter(Boolean).join(', ');
+  const fav = contient(favoris, a), mas = contient(masquees, a);
+  return el('article', { className: 'annonce' }, photo,
+    el('div', { className: 'corps' },
+      el('h2', {}, a.commune),
+      el('p', { className: 'mesures' }, mesures),
+      a.description && el('p', { className: 'desc' }, a.description),
+      el('p', { className: 'liens' }, ...a.liens.map(l => lien('Voir sur ' + l.source, l.url))),
+      el('p', { className: 'date' }, dateTexte(a))),
+    el('div', { className: 'droite' },
+      el('div', {}, el('div', { className: 'prix' }, a.prix ? nb.format(a.prix) + ' €' : 'Loyer non indiqué'), el('div', { className: 'min' }, a.min ? `${a.min} min de route` : 'Sur place')),
+      el('div', { className: 'actions' },
+        el('button', { type: 'button', ariaPressed: String(fav), onclick: () => bascule('favoris', favoris, a) }, fav ? 'En favori' : 'Favori'),
+        el('button', { type: 'button', onclick: () => bascule('masquees', masquees, a) }, mas ? 'Réafficher' : 'Masquer'))));
+}
+
+function afficher() {
+  const f = Object.fromEntries(new FormData(form)), max = +f.min;
+  $('minTexte').textContent = `${max} min maximum`;
+  const mots = plat(f.texte).split(/\s+/).filter(Boolean);
+  const criteres = donnees.annonces.filter(a =>
+    (!f.prix || (a.prix && a.prix <= +f.prix)) && (!f.surface || a.surface >= +f.surface)
+    && (!f.chambres || (a.chambres ?? (a.pieces ? a.pieces - 1 : 0)) >= +f.chambres)
+    && (!f.qui || a.particulier === null || a.particulier === (f.qui === 'part')) && (!f.favoris || contient(favoris, a))
+    && mots.every(m => plat(`${a.commune} ${a.titre} ${a.description}`).includes(m)));
+  const nbC = criteres.filter(a => a.colocation && a.min <= max).length;
+  $('nbColoc').textContent = nbC ? `(${nbC})` : '';
+  const sansColoc = criteres.filter(a => f.coloc || !a.colocation);
+  const nbM = sansColoc.filter(a => contient(masquees, a) && a.min <= max).length;
+  $('nbMasquees').textContent = nbM ? `(${nbM})` : '';
+  const visibles = sansColoc.filter(a => contient(masquees, a) === !!f.masquees);
+
+  const parMin = Array(41).fill(0);
+  visibles.forEach(a => { if (a.min <= 45) parMin[Math.max(0, a.min - 5)]++; });
+  const haut = Math.max(1, ...parMin);
+  $('barres').replaceChildren(...parMin.map((n, i) => { const b = el('i', { className: i + 5 <= max ? 'dedans' : '' }); b.style.height = n / haut * 100 + '%'; return b; }));
+
+  const tris = { date: (a, b) => dateDe(b) - dateDe(a), prix: (a, b) => (a.prix ?? 1e9) - (b.prix ?? 1e9), min: (a, b) => a.min - b.min, surface: (a, b) => (b.surface ?? 0) - (a.surface ?? 0) };
+  const l = visibles.filter(a => a.min <= max).sort((a, b) => tris[f.tri](a, b) || dateDe(b) - dateDe(a));
+  const n = l.filter(estNeuve).length;
+  $('compte').textContent = l.length ? pl(l.length, 'maison') + (n ? `, dont ${pl(n, 'nouvelle')}` : '') : '';
+  document.title = (n ? `(${n}) ` : '') + 'Maisons à louer autour de Saint-Gilles';
+  const lecture = donnees.sources.some(s => s.enCours);
+  $('liste').replaceChildren(...l.slice(0, limite).map(carte));
+  if (l.length > limite) $('liste').append(el('button', { type: 'button', className: 'bouton', onclick() { limite += 60; afficher(); } }, `Afficher la suite (${l.length - limite})`));
+  if (!l.length && charge) $('liste').append(el('p', { className: 'vide' }, !donnees.annonces.length && lecture ? 'Première lecture des sites en cours. Les annonces arrivent dans quelques secondes.' : f.favoris ? 'Aucun favori ne correspond à ces critères.' : 'Aucune maison ne correspond. Augmentez le loyer ou le temps de trajet.'));
+}
+
+function afficherSources() {
+  const s = donnees.sources, lecture = s.filter(x => x.enCours).length, der = Math.max(0, ...s.map(x => x.succes ?? 0));
+  $('maj').textContent = lecture ? `Lecture en cours : ${pl(lecture, 'site')}` : der ? `Mis à jour ${ilYA(der)}` : '';
+  $('actualiser').disabled = lecture > 0;
+  $('sources').replaceChildren(...s.map(x => el('li', {}, lien(x.nom, x.site),
+    el('span', {}, x.enCours ? 'lecture…' : x.succes ? (x.mail && !x.mail.mails ? 'aucune alerte reçue' : `${pl(x.nombre, 'annonce')}, ${ilYA(x.succes)}`) : ''),
+    x.mail?.illisibles ? el('span', { className: 'erreur' }, `${pl(x.mail.illisibles, 'e-mail')} sans annonce reconnue`) : null,
+    x.erreur && !x.enCours ? el('span', { className: 'erreur' }, `Dernière lecture échouée : ${x.erreur}`) : x.partiel && !x.enCours ? el('span', { className: 'erreur' }, 'Lecture incomplète, suite au prochain passage') : null)));
+  $('raccourcis').replaceChildren(...donnees.raccourcis.map(r => el('li', {}, lien(r.nom, r.url), el('span', {}, r.type))));
+}
+
+function afficherMessagerie() {
+  const m = donnees.messagerie;
+  $('mailEtat').textContent = m ? `Connecté à ${m}. Vos alertes leboncoin, PAP et SeLoger s'ajoutent à la liste.` : 'Ajoutez à la liste les annonces reçues par e-mail de leboncoin, PAP et SeLoger.';
+  $('mailRetirer').hidden = !m; $('mailAide').hidden = !!m;
+}
+const appelMail = (method, corps) => fetch('/api/messagerie', { method, headers: { 'x-recherche': '1' }, body: corps && JSON.stringify(corps) }).then(r => r.json());
+$('mailForm').onsubmit = async e => {
+  e.preventDefault();
+  const f = e.target, b = f.querySelector('button');
+  b.disabled = true; b.textContent = 'Connexion…'; $('mailErreur').textContent = '';
+  try {
+    const r = await appelMail('POST', Object.fromEntries(new FormData(f)));
+    if (r.erreur) $('mailErreur').textContent = 'Connexion impossible : ' + r.erreur; else f.reset();
+  } catch { $('mailErreur').textContent = "L'application ne répond pas."; }
+  b.disabled = false; b.textContent = 'Connecter'; charger();
+};
+$('mailRetirer').onclick = async () => { try { await appelMail('DELETE'); } catch {} charger(); };
+
+let empreinte = '';
+async function charger() {
+  let attente = EN_LIGNE ? 600000 : 60000;
+  try {
+    const r = await fetch(EN_LIGNE ? 'annonces.json' : '/api/annonces', { cache: 'no-cache' });
+    if (!r.ok) throw new Error(r.status);
+    donnees = await r.json(); 
+    const e = JSON.stringify(donnees.annonces) + donnees.sources.some(s => s.enCours);
+    charge = true;
+    if (e !== empreinte) { empreinte = e; afficher(); } // évite de redessiner la liste pendant la lecture
+    afficherSources(); afficherMessagerie();
+    if (donnees.sources.some(s => s.enCours)) attente = 3000;
+  } catch { $('maj').textContent = EN_LIGNE ? 'Annonces indisponibles, nouvel essai dans un instant.' : "L'application est arrêtée. Relancez Lancer.bat."; attente = EN_LIGNE ? 30000 : 5000; }
+  clearTimeout(charger.t); charger.t = setTimeout(charger, attente);
+}
+$('actualiser').onclick = async () => {
+  try { await fetch('/api/actualiser', { method: 'POST', headers: { 'x-recherche': '1' } }); } catch {}
+  charger();
+};
+if (EN_LIGNE) {
+  $('actualiser').hidden = $('mailSection').hidden = true;
+  $('raccourcisAide').textContent = 'Ces sites ne sont pas dans la liste : la plupart bloquent la lecture automatique.';
+  $('sourcesAide').textContent = 'Relus environ toutes les heures en journée.';
+}
+const anciens = garde('filtres', {});
+for (const [k, v] of Object.entries(anciens)) { const c = form.elements[k]; if (c) c.type === 'checkbox' ? c.checked = !!v : c.value = v; }
+form.addEventListener('input', () => { limite = 60; const f = Object.fromEntries(new FormData(form)); delete f.favoris; delete f.masquees; range('filtres', f); afficher(); });
+form.addEventListener('submit', e => e.preventDefault());
+afficher(); charger();
+</script>
+</body>
+</html>
