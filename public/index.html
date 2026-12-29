@@ -6,89 +6,82 @@
 <title>Maisons à louer autour de Saint-Gilles</title>
 <style>
 :root {
-  --fond: #eef1f0; --carte: #fff; --encre: #1d2a33; --doux: #56666f; --trait: #d3dad8;
-  --route: #1f5a7a; --route-clair: #b9cfda; --ajonc: #f2c230; --sur-ajonc: #2e2400; --alerte: #a23a1c;
-  --chiffres: Bahnschrift, "DIN Alternate", "Segoe UI", system-ui, sans-serif;
+  --fond: #fff; --creux: #f4f5f4; --encre: #17191a; --doux: #5a6163; --trait: #dcdfde; --champ: #8b9391;
+  --accent: #17643f; --sur-accent: #fff; --alerte: #a8321a;
   color-scheme: light;
 }
 @media (prefers-color-scheme: dark) {
-  :root { --fond: #141b20; --carte: #1d262c; --encre: #e6ecee; --doux: #a0b0b8; --trait: #34424a; --route: #7cbbdc; --route-clair: #33505f; --alerte: #f0957a; color-scheme: dark; }
+  :root { --fond: #151716; --creux: #202322; --encre: #f0f2f1; --doux: #a9b1ae; --trait: #353a38; --champ: #717a77; --accent: #7fd0a4; --sur-accent: #0e2419; --alerte: #f59a82; color-scheme: dark; }
 }
 * { box-sizing: border-box; }
-body { margin: 0; background: var(--fond); color: var(--encre); font: 16px/1.5 "Segoe UI", system-ui, sans-serif; }
+body { margin: 0; background: var(--fond); color: var(--encre); font: 17px/1.5 "Segoe UI", system-ui, -apple-system, Roboto, sans-serif; }
 [hidden] { display: none !important; }
-a { color: var(--route); }
+a { color: var(--accent); text-underline-offset: 3px; }
 button, input, select { font: inherit; color: inherit; }
-:focus-visible { outline: 3px solid var(--route); outline-offset: 2px; }
-.page { max-width: 1180px; margin: 0 auto; padding: 28px 20px 60px; }
+:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+.page { max-width: 1200px; margin: 0 auto; padding: 36px 24px 64px; }
 
-header { display: flex; flex-wrap: wrap; gap: 12px 24px; align-items: end; justify-content: space-between; }
-h1 { font-family: var(--chiffres); font-size: clamp(1.6rem, 4vw, 2.3rem); line-height: 1.1; margin: 0; text-wrap: balance; }
-.etat { display: flex; gap: 14px; align-items: center; color: var(--doux); }
-.bouton { border: 1px solid var(--trait); background: var(--carte); border-radius: 6px; padding: 8px 14px; cursor: pointer; }
-.bouton:hover { border-color: var(--route); }
+header { display: flex; flex-wrap: wrap; gap: 6px 24px; align-items: baseline; justify-content: space-between; margin-bottom: 24px; }
+h1 { font-size: clamp(1.6rem, 4vw, 2.1rem); line-height: 1.2; font-weight: 700; margin: 0; text-wrap: balance; }
+.etat { display: flex; gap: 14px; align-items: center; color: var(--doux); font-size: .94rem; }
+.bouton { border: 1px solid var(--champ); background: var(--fond); color: var(--encre); border-radius: 8px; padding: 9px 16px; cursor: pointer; }
+.bouton:hover { background: var(--creux); }
 .bouton:disabled { opacity: .6; cursor: default; }
 
-/* Réglette de trajet : une barre par minute de route, le curseur coupe la liste */
-.trajet { background: var(--carte); border: 1px solid var(--trait); border-radius: 8px; padding: 16px 20px 12px; margin: 22px 0 14px; }
-.trajet label { display: flex; justify-content: space-between; gap: 12px; align-items: baseline; }
-.trajet output { font-family: var(--chiffres); font-size: 1.35rem; white-space: nowrap; }
-.barres { display: flex; align-items: end; gap: 2px; height: 58px; margin: 6px 0 0; }
-.barres i { flex: 1; background: var(--route-clair); min-height: 1px; border-radius: 2px 2px 0 0; }
-.barres i.dedans { background: var(--route); }
-.trajet input { width: 100%; margin: 4px 0 0; accent-color: var(--route); }
-.echelle { display: flex; justify-content: space-between; color: var(--doux); font-size: .85rem; }
+#filtres { background: var(--creux); border-radius: 12px; padding: 20px; }
+.filtres { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px 20px; }
+.filtres.principaux { grid-template-columns: minmax(0, 1.7fr) repeat(3, minmax(0, 1fr)); }
+.filtres label { display: block; font-size: .94rem; font-weight: 600; min-width: 0; }
+.filtres input, .filtres select { display: block; width: 100%; height: 44px; margin-top: 6px; padding: 0 12px; border: 1px solid var(--champ); border-radius: 8px; background: var(--fond); color: var(--encre); font-size: 1rem; font-weight: 400; }
+.filtres input::placeholder { color: var(--doux); opacity: 1; }
+.filtres input[type=range] { padding: 0; border: 0; background: none; accent-color: var(--accent); cursor: pointer; }
+.plus { margin-top: 14px; }
+.plus summary { cursor: pointer; color: var(--accent); width: fit-content; padding: 4px 0; }
+.plus .filtres { margin-top: 12px; }
+.cases { display: flex; flex-wrap: wrap; gap: 10px 28px; margin-top: 18px; }
+.cases label { display: flex; gap: 9px; align-items: center; cursor: pointer; }
+.cases input { accent-color: var(--accent); width: 19px; height: 19px; flex: none; margin: 0; }
 
-.filtres { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 12px; }
-.filtres label { display: grid; gap: 3px; font-size: .88rem; color: var(--doux); min-width: 0; }
-.filtres input, .filtres select { width: 100%; padding: 8px 10px; border: 1px solid var(--trait); border-radius: 6px; background: var(--carte); color: var(--encre); font-size: 1rem; }
-.cases { display: flex; flex-wrap: wrap; gap: 6px 22px; margin: 12px 0 0; }
-.cases label { display: flex; gap: 8px; align-items: center; cursor: pointer; }
-.cases input { accent-color: var(--route); width: 17px; height: 17px; }
-
-.colonnes { display: grid; grid-template-columns: minmax(0, 1fr) 290px; gap: 28px; margin-top: 24px; align-items: start; }
-.compte { margin: 0 0 12px; font-weight: 600; }
-.annonce { display: grid; grid-template-columns: 230px minmax(0, 1fr) auto; gap: 0 18px; background: var(--carte); border: 1px solid var(--trait); border-radius: 8px; overflow: hidden; margin-bottom: 12px; }
-.photo { background: var(--route-clair); min-height: 172px; display: grid; place-items: center; position: relative; color: var(--encre); text-decoration: none; font-size: .9rem; }
+.compte { margin: 30px 0 16px; font-size: 1.2rem; font-weight: 700; }
+.grille { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 320px), 1fr)); gap: 36px 28px; }
+.grille > .bouton, .grille > .vide { grid-column: 1 / -1; justify-self: center; }
+.annonce { display: flex; flex-direction: column; min-width: 0; }
+.photo { position: relative; display: grid; place-items: center; aspect-ratio: 3 / 2; border-radius: 12px; overflow: hidden; background: var(--creux); color: var(--doux); text-decoration: none; }
 .photo img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
-.neuf { position: absolute; left: 10px; top: 10px; background: var(--ajonc); color: var(--sur-ajonc); font-weight: 600; font-size: .85rem; padding: 2px 9px; border-radius: 4px; }
-.corps { padding: 13px 0; min-width: 0; }
-.corps h2 { font-size: 1.12rem; margin: 0; line-height: 1.3; }
-.mesures { margin: 2px 0 6px; }
-.corps p { margin: 0; }
-.desc { color: var(--doux); font-size: .92rem; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; overflow-wrap: anywhere; }
-.liens { display: flex; flex-wrap: wrap; gap: 4px 14px; margin-top: 8px !important; }
-.date { color: var(--doux); font-size: .88rem; margin-top: 4px !important; }
-.droite { padding: 13px 16px 13px 0; text-align: right; display: flex; flex-direction: column; justify-content: space-between; align-items: end; gap: 10px; }
-.prix { font-family: var(--chiffres); font-size: 1.45rem; line-height: 1.1; white-space: nowrap; }
-.min { font-family: var(--chiffres); color: var(--route); white-space: nowrap; }
-.actions { display: flex; gap: 6px; }
-.actions button { border: 1px solid var(--trait); background: none; border-radius: 6px; padding: 5px 10px; font-size: .88rem; cursor: pointer; white-space: nowrap; }
-.actions button:hover { border-color: var(--route); }
-.actions [aria-pressed=true] { background: var(--route); color: var(--carte); border-color: var(--route); }
-.vide { background: var(--carte); border: 1px solid var(--trait); border-radius: 8px; padding: 26px; }
+.neuf { position: absolute; left: 12px; top: 12px; background: var(--accent); color: var(--sur-accent); font-weight: 600; font-size: .9rem; padding: 3px 11px; border-radius: 6px; }
+.tete { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; gap: 0 12px; margin-top: 12px; }
+.prix { font-size: 1.5rem; line-height: 1.3; font-weight: 700; }
+.annonce h2 { font-size: 1.12rem; font-weight: 600; line-height: 1.35; margin: 2px 0 0; }
+.annonce p { margin: 2px 0 0; }
+.annonce .desc { color: var(--doux); font-size: .94rem; margin-top: 8px; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; overflow-wrap: anywhere; }
+.annonce .date { color: var(--doux); font-size: .94rem; margin-top: 8px; }
+.annonce .liens { display: flex; flex-wrap: wrap; gap: 2px 16px; margin-top: 4px; }
+.actions { display: flex; gap: 8px; margin-top: auto; padding-top: 14px; }
+.actions .bouton { flex: 1; padding: 8px 12px; }
+.actions [aria-pressed=true] { background: var(--accent); color: var(--sur-accent); border-color: var(--accent); }
+.vide { padding: 40px 0; text-align: center; color: var(--doux); }
 
-aside h2 { font-size: 1.05rem; margin: 0 0 4px; }
-aside section { margin-bottom: 26px; }
-aside p { margin: 0 0 8px; color: var(--doux); font-size: .9rem; }
+aside { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 300px), 1fr)); gap: 36px 48px; margin-top: 64px; padding-top: 32px; border-top: 1px solid var(--trait); }
+aside h2 { font-size: 1.2rem; margin: 0 0 4px; }
+aside p { margin: 0 0 12px; color: var(--doux); font-size: .94rem; }
 aside ul { list-style: none; margin: 0; padding: 0; }
-aside ul li { padding: 7px 0; border-top: 1px solid var(--trait); display: flex; flex-wrap: wrap; justify-content: space-between; gap: 0 10px; }
-aside ul li span { color: var(--doux); font-size: .87rem; }
-aside .erreur { color: var(--alerte); }
-aside details { margin-top: 8px; }
-aside summary { cursor: pointer; color: var(--route); }
-aside ol { list-style: decimal; margin: 10px 0 14px; padding-left: 20px; font-size: .92rem; }
-aside form { display: grid; gap: 10px; }
-aside form label { display: grid; gap: 3px; font-size: .88rem; }
-aside form input { width: 100%; padding: 8px 10px; border: 1px solid var(--trait); border-radius: 6px; background: var(--carte); }
-aside ul li .erreur { color: var(--alerte); flex-basis: 100%; }
+aside li { padding: 8px 0; }
+aside ul li { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 0 12px; border-top: 1px solid var(--trait); }
+aside ul li span { color: var(--doux); font-size: .94rem; }
+aside .erreur, aside ul li .erreur { color: var(--alerte); }
+aside ul li .erreur { flex-basis: 100%; }
+aside details { margin-top: 12px; }
+aside summary { cursor: pointer; color: var(--accent); }
+aside ol { margin: 8px 0; padding-left: 22px; font-size: .94rem; }
+aside form { display: grid; gap: 12px; margin-bottom: 12px; }
+aside form label { font-size: .94rem; font-weight: 600; }
+aside form input { display: block; width: 100%; height: 44px; margin-top: 6px; padding: 0 12px; border: 1px solid var(--champ); border-radius: 8px; background: var(--fond); }
 
-@media (max-width: 900px) { .colonnes { grid-template-columns: minmax(0, 1fr); } }
-@media (max-width: 640px) {
-  .annonce { grid-template-columns: minmax(0, 1fr); }
-  .corps { padding: 12px 14px 4px; }
-  .droite { padding: 6px 14px 14px; flex-direction: row; flex-wrap: wrap; align-items: center; text-align: left; }
+@media (max-width: 860px) {
+  .filtres, .filtres.principaux { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .filtres .large { grid-column: 1 / -1; }
 }
+@media (max-width: 520px) { .page { padding: 24px 16px 48px; } #filtres { padding: 16px; } }
 </style>
 </head>
 <body>
@@ -99,29 +92,27 @@ aside ul li .erreur { color: var(--alerte); flex-basis: 100%; }
   </header>
 
   <form id="filtres">
-    <div class="trajet">
-      <label for="min">Trajet en voiture depuis Saint-Gilles <output id="minTexte"></output></label>
-      <div class="barres" id="barres" aria-hidden="true"></div>
-      <input type="range" id="min" name="min" min="5" max="45" value="30">
-      <div class="echelle"><span>5 min</span><span>45 min</span></div>
-    </div>
-    <div class="filtres">
+    <div class="filtres principaux">
+      <label class="large">Trajet depuis Saint-Gilles : <output id="minTexte"></output><input type="range" id="min" name="min" min="5" max="45" value="30"></label>
       <label>Loyer maximum (€)<input type="number" name="prix" min="0" step="50" placeholder="Sans limite"></label>
-      <label>Surface minimum (m²)<input type="number" name="surface" min="0" step="5" placeholder="Toutes"></label>
-      <label>Chambres minimum<input type="number" name="chambres" min="0" max="10" placeholder="Peu importe"></label>
-      <label>Publiée par<select name="qui"><option value="">Tout le monde</option><option value="part">Particuliers</option><option value="pro">Professionnels</option></select></label>
-      <label>Commune ou mot-clé<input type="search" name="texte" placeholder="Pacé, garage…"></label>
-      <label>Trier par<select name="tri"><option value="date">Plus récentes</option><option value="prix">Loyer croissant</option><option value="min">Plus proches</option><option value="surface">Plus grandes</option></select></label>
+      <label>Surface min. (m²)<input type="number" name="surface" min="0" step="5" placeholder="Toutes"></label>
+      <label class="large">Trier par<select name="tri"><option value="date">Plus récentes</option><option value="prix">Loyer croissant</option><option value="min">Plus proches</option><option value="surface">Plus grandes</option></select></label>
     </div>
-    <div class="cases">
-      <label><input type="checkbox" name="favoris"> Mes favoris seulement</label>
-      <label><input type="checkbox" name="coloc"> <span>Inclure les colocations et très petites surfaces <span id="nbColoc"></span></span></label>
-      <label><input type="checkbox" name="masquees"> <span>Revoir les annonces masquées <span id="nbMasquees"></span></span></label>
-    </div>
+    <details class="plus" id="plus"><summary>Plus de filtres <span id="nbPlus"></span></summary>
+      <div class="filtres">
+        <label class="large">Commune ou mot-clé<input type="search" name="texte" placeholder="Pacé, garage…"></label>
+        <label>Chambres minimum<input type="number" name="chambres" min="0" max="10" placeholder="Peu importe"></label>
+        <label>Publiée par<select name="qui"><option value="">Tout le monde</option><option value="part">Particuliers</option><option value="pro">Professionnels</option></select></label>
+      </div>
+      <div class="cases">
+        <label><input type="checkbox" name="coloc"> <span>Inclure les colocations et très petites surfaces <span id="nbColoc"></span></span></label>
+        <label><input type="checkbox" name="masquees"> <span>Revoir les annonces masquées <span id="nbMasquees"></span></span></label>
+      </div>
+    </details>
+    <div class="cases"><label><input type="checkbox" name="favoris"> Mes favoris seulement</label></div>
   </form>
 
-  <div class="colonnes">
-    <main><p class="compte" id="compte"></p><div id="liste"></div></main>
+  <main><p class="compte" id="compte" role="status"></p><div class="grille" id="liste"></div></main>
     <aside>
       <section id="mailSection"><h2>Alertes e-mail</h2>
         <p id="mailEtat"></p>
@@ -143,7 +134,6 @@ aside ul li .erreur { color: var(--alerte); flex-basis: 100%; }
       <section><h2>À consulter soi-même</h2><p id="raccourcisAide">La plupart bloquent la lecture automatique. Pour leboncoin, PAP et SeLoger, seules vos alertes e-mail alimentent la liste.</p><ul id="raccourcis"></ul></section>
       <section><h2>Sites suivis</h2><p id="sourcesAide">Relus automatiquement tant que l'application est ouverte.</p><ul id="sources"></ul></section>
     </aside>
-  </div>
 </div>
 <script>
 const EN_LIGNE = false; // passe à true dans la version publiée (outils/publier.mjs)
@@ -192,22 +182,24 @@ function carte(a) {
   const mesures = [a.surface && `${a.surface} m²`, a.pieces && pl(a.pieces, 'pièce'), a.chambres && pl(a.chambres, 'chambre'), a.particulier && 'particulier', a.colocation && 'colocation ou très petite surface'].filter(Boolean).join(', ');
   const fav = contient(favoris, a), mas = contient(masquees, a);
   return el('article', { className: 'annonce' }, photo,
-    el('div', { className: 'corps' },
-      el('h2', {}, a.commune),
-      el('p', { className: 'mesures' }, mesures),
-      a.description && el('p', { className: 'desc' }, a.description),
-      el('p', { className: 'liens' }, ...a.liens.map(l => lien('Voir sur ' + l.source, l.url))),
-      el('p', { className: 'date' }, dateTexte(a))),
-    el('div', { className: 'droite' },
-      el('div', {}, el('div', { className: 'prix' }, a.prix ? nb.format(a.prix) + ' €' : 'Loyer non indiqué'), el('div', { className: 'min' }, a.min ? `${a.min} min de route` : 'Sur place')),
-      el('div', { className: 'actions' },
-        el('button', { type: 'button', ariaPressed: String(fav), onclick: () => bascule('favoris', favoris, a) }, fav ? 'En favori' : 'Favori'),
-        el('button', { type: 'button', onclick: () => bascule('masquees', masquees, a) }, mas ? 'Réafficher' : 'Masquer'))));
+    el('div', { className: 'tete' },
+      el('span', { className: 'prix' }, a.prix ? nb.format(a.prix) + ' €' : 'Loyer non indiqué'),
+      el('span', {}, a.min ? `${a.min} min de route` : 'Sur place')),
+    el('h2', {}, a.commune),
+    el('p', {}, mesures),
+    a.description && el('p', { className: 'desc' }, a.description),
+    el('p', { className: 'date' }, dateTexte(a)),
+    el('p', { className: 'liens' }, ...a.liens.map(l => lien('Voir sur ' + l.source, l.url))),
+    el('div', { className: 'actions' },
+      el('button', { type: 'button', className: 'bouton', ariaPressed: String(fav), onclick: () => bascule('favoris', favoris, a) }, fav ? 'En favori' : 'Favori'),
+      el('button', { type: 'button', className: 'bouton', onclick: () => bascule('masquees', masquees, a) }, mas ? 'Réafficher' : 'Masquer')));
 }
 
 function afficher() {
   const f = Object.fromEntries(new FormData(form)), max = +f.min;
   $('minTexte').textContent = `${max} min maximum`;
+  const nbPlus = ['texte', 'chambres', 'qui', 'coloc', 'masquees'].filter(k => f[k]).length;
+  $('nbPlus').textContent = nbPlus ? `(${pl(nbPlus, 'actif')})` : '';
   const mots = plat(f.texte).split(/\s+/).filter(Boolean);
   const criteres = donnees.annonces.filter(a =>
     (!f.prix || (a.prix && a.prix <= +f.prix)) && (!f.surface || a.surface >= +f.surface)
@@ -220,11 +212,6 @@ function afficher() {
   const nbM = sansColoc.filter(a => contient(masquees, a) && a.min <= max).length;
   $('nbMasquees').textContent = nbM ? `(${nbM})` : '';
   const visibles = sansColoc.filter(a => contient(masquees, a) === !!f.masquees);
-
-  const parMin = Array(41).fill(0);
-  visibles.forEach(a => { if (a.min <= 45) parMin[Math.max(0, a.min - 5)]++; });
-  const haut = Math.max(1, ...parMin);
-  $('barres').replaceChildren(...parMin.map((n, i) => { const b = el('i', { className: i + 5 <= max ? 'dedans' : '' }); b.style.height = n / haut * 100 + '%'; return b; }));
 
   const tris = { date: (a, b) => dateDe(b) - dateDe(a), prix: (a, b) => (a.prix ?? 1e9) - (b.prix ?? 1e9), min: (a, b) => a.min - b.min, surface: (a, b) => (b.surface ?? 0) - (a.surface ?? 0) };
   const l = visibles.filter(a => a.min <= max).sort((a, b) => tris[f.tri](a, b) || dateDe(b) - dateDe(a));
