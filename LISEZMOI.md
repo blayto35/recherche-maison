@@ -2,7 +2,7 @@
 
 Double-cliquer sur `Lancer.bat`, puis laisser la fenêtre noire ouverte. Le site est sur http://localhost:3535.
 
-- `lib/sources.mjs` : lecture de chaque site et liste des raccourcis.
+- `lib/sources.mjs` et `lib/sources-plus.mjs` : lecture de chaque site et liste des raccourcis. `lib/lecture.mjs` contient leurs outils communs.
 - `node outils/tester-sources.mjs [Nom]` : contrôle des sites. À lancer si un site affiche une erreur durable.
 - `node outils/calculer-trajets.mjs` : recalcul des temps de trajet (sans trafic).
 - `data/annonces.json` : annonces enregistrées.
